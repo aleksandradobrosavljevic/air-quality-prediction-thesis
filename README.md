@@ -51,6 +51,24 @@ ti fajlovi su navedeni u `.gitignore` i ne nalaze se u repozitorijumu.
 LSTM modeli se, uprkos fiksiranom semenu, malo razlikuju između pokretanja (na primer MAE višekanalnog LSTM modela za PM10 na 3 dana
 kreće se oko 13,5–13,8 µg/m³). Brojevi u radu potiču iz jednog, završnog pokretanja notebook-a, čiji su izlazi sačuvani u `zavrsniRad.ipynb`.
 
+## Glavni rezultati
+
+Test skup 2023–2024, sve stanice (mere: R² i MAE u µg/m³).
+
+| Model / zagađivač | 1 dan | 3 dana | 7 dana |
+|---|---|---|---|
+| XGBoost, PM10 (R², MAE) | 0,655 / 10,19 | 0,402 / 13,96 | 0,359 / 14,77 |
+| XGBoost, PM2.5 (R², MAE) | 0,759 / 6,76 | 0,527 / 9,66 | 0,481 / 10,27 |
+| Naivna prognoza, PM10 (R²) | 0,537 | 0,009 | −0,008 |
+| Naivna prognoza, PM2.5 (R²) | 0,678 | 0,220 | 0,207 |
+
+- XGBoost je najbolji ili izjednačen sa najboljim; LSTM nije dosledno bolji.
+  Optuna i gama funkcija cilja daju samo male promene.
+- Tačnost najviše opada između 1 i 3 dana unapred.
+- Prekoračenje praga od 50 µg/m³ (PM10, 1 dan): preciznost 0,723, odziv 0,731,
+  F1 0,727.
+- Visoke koncentracije se sistematski potcenjuju, a greške su u grejnoj sezoni više nego dvostruko veće.
+  
 ## Struktura notebook-a
 
 1. Priprema podataka: učitavanje Excel fajlova, provera i ispravka grešaka, provera učitavanja
