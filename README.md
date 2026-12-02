@@ -1,65 +1,70 @@
-# Air Quality Forecasting in Serbia — PM10 & PM2.5 Prediction
+# Predviđanje koncentracije suspendovanih čestica PM2.5 i PM10 primenom metoda mašinskog učenja
 
-Bachelor's thesis project: forecasting daily PM10 and PM2.5 concentrations across Serbian air quality monitoring stations (2013–2024) using classical time series models, gradient boosting, and deep learning.
+Projekat za završni rad: **Predviđanje koncentracije suspendovanih čestica PM2.5 i PM10 u vazduhu primenom metoda mašinskog učenja**
+(Prirodno-matematički fakultet, Univerzitet u Kragujevcu).
 
-## Overview
+Notebook `zavrsniRad.ipynb` sadrži ceo postupak: učitavanje i ispravku podataka, kontrolu kvaliteta, istraživačku analizu,
+formiranje atributa, modele i evaluaciju. Cilj je predviđanje dnevne koncentracije PM10 i PM2.5 za 1, 3 i 7 dana unapred
+na stanicama Agencije za zaštitu životne sredine Republike Srbije (SEPA).
 
-Air pollution (particulate matter PM10 and PM2.5) poses a serious risk to public health, and short-term forecasting can support early-warning systems for vulnerable populations. This project builds and compares forecasting models for 1-, 3-, and 7-day-ahead predictions of PM10 and PM2.5 concentrations, combining official air quality measurements with meteorological data.
+## Podaci
 
-## Data
+| Fajl | Opis | Izvor |
+|---|---|---|
+| `2013.xlsx` ... `2024.xlsx` | dnevne koncentracije PM10 i PM2.5 po stanicama (jedan fajl po godini) | SEPA, Portal otvorenih podataka Republike Srbije (data.gov.rs, skup „Kvalitet vazduha“) |
+| `Popovac.csv`, `Kosjeric.csv`, ... (14 fajlova) | dnevni meteorološki podaci za lokaciju svake stanice | Open-Meteo (reanaliza ERA5) |
+| `blh_*.csv` (14 fajlova) | dnevni proseci visine graničnog sloja (BLH) za svaku stanicu | Open-Meteo (reanaliza ERA5) |
 
-- **Air quality data**: Daily PM10 and PM2.5 measurements (2013–2024) from Serbian monitoring stations (SEPA, the Serbian Environmental Protection Agency, via data.gov.rs), originally distributed across yearly Excel files (`2013.xlsx` ... `2024.xlsx`) with inconsistent formats (merged suffixes, multiple table blocks per sheet, mixed date formats). Only stations with at least 5 years of coverage for both pollutants were kept (13 stations).
-- **Meteorological data**: Daily temperature, precipitation, wind speed/direction, humidity and pressure (Open-Meteo, one `.csv` file per station), plus boundary layer height from the ERA5 reanalysis dataset (downloaded from the Open-Meteo API on first run), merged by station and date.
+Fajlovi `blh_*.csv` se nalaze u repozitorijumu, pa pokretanje notebook-a ne zavisi od internet veze ni od dostupnosti Open-Meteo servisa.
+Ćelija za BLH preuzima podatke sa API-ja samo ako odgovarajući fajl ne postoji u folderu.
 
-## Data cleaning and corrections
+## Ispravke ulaznih podataka
 
-- Identified and corrected source errors in the PM2.5 files:
-  - **Duplicated series**: PM2.5 for Obrenovac Centar (2019) and Popovac (2020) are copies of the Kosjeric series and were removed (659 rows).
-  - **One-day shift**: PM2.5 in 2020 (from 1 March) appears to be shifted by one day relative to PM10. No explicit error was found in the dates of the source files, so the shift was inferred statistically (correlation with PM10 and with weather) and corrected; the 29 February 2020 PM2.5 value was dropped.
-- Annual means of the corrected data agree with the SEPA annual reports for 2019 and 2020.
-- Removed physically impossible readings (PM2.5 > PM10, PM2.5 = 0), isolated spikes, and flagged sensor dropouts.
-- Filled short gaps (≤7 days) using forward-fill, while excluding longer gaps from training/evaluation to avoid introducing synthetic data into the targets.
+Provera originalnih Excel fajlova pokazala je dve greške koje notebook ispravlja (odeljak „Ispravka ulaznih PM2.5 podataka“):
 
-## Feature Engineering
+1. **Duplirane serije.** PM2.5 za Obrenovac Centar (2019) i Popovac (2020) je kopija PM2.5 serije Kosjerića; ove dve serije se uklanjaju.
+2. **Pomeraj od jednog dana.** PM2.5 od 1. 3. do 31. 12. 2020. kasni jedan dan u odnosu na PM10. U fajlovima nije nađena konkretna greška u datumima,
+   pa je zaključak statistički (korelacije sa PM10 i sa vremenskim prilikama, kao i izbor početka pomeraja, prikazani su u notebook-u).
+   Vrednosti su vraćene na prethodni datum, a 29. 2. 2020. za PM2.5 je izostavljen.
 
-- Lag features (1, 3, 7 days) and rolling averages (3, 7 days) for PM10/PM2.5 and weather variables
-- Cyclical encoding of month (sin/cos) and a heating-season flag (Oct–Mar), since pollution is strongly seasonal in Serbia
-- Strict chronological train / validation / test split (train through 2021, validation 2022, test 2023–2024) with target-leakage checks across split boundaries
+Godišnji proseci ispravljenih serija uporedivi su sa godišnjim izveštajima SEPA za 2019. i 2020. godinu (tabela u notebook-u).
+Posle ispravke i dalje postoje dani u kojima je PM2.5 veći od PM10 (564 para na 13 izabranih stanica; najviše na pojedinim beogradskim stanicama
+i godinama, na primer Stari grad 2018. i Novi Beograd 2021.). To je ostao nerešen problem u ulaznim podacima.
 
-## Models
+## Pokretanje
 
-| Model | Notes |
-|---|---|
-| Naive & seasonal-naive baselines | Reference points for evaluating real skill |
-| ARIMA / ARIMAX (SARIMAX) | Order selected via AIC search; ARIMAX includes weather variables |
-| XGBoost | Trained across all stations jointly; hyperparameters tuned with Optuna |
-| LSTM | Sequence-based deep learning model (7-day input window), with and without weather/calendar channels, trained with early stopping |
+1. Instalirati Python 3 (rad je rađen sa verzijom 3.8) i potrebne biblioteke:
+   ```
+   pip install -r requirements.txt
+   ```
+2. Pokrenuti Jupyter u folderu projekta i otvoriti notebook:
+   ```
+   jupyter notebook zavrsniRad.ipynb
+   ```
+3. Izvršiti ćelije redom (*Run All*). Svi ulazni fajlovi (`.xlsx` i `.csv`) moraju biti u istom folderu kao notebook.
+   Izvršavanje može da traje duže zbog podešavanja hiperparametara (Optuna) i LSTM modela.
 
-Feature importance was additionally analyzed with a Random Forest regressor, and an ablation study tested whether adding boundary layer height improves predictions.
+Notebook piše nove fajlove u svoj folder (`master_long.csv`, `meteo_spojeno.csv`, `finalni_skup_*.csv`, `rezultati_*.csv`, slike u `slike_za_rad/`);
+ti fajlovi su navedeni u `.gitignore` i ne nalaze se u repozitorijumu.
 
-## Results (test set, 2023–2024, all stations)
+**Ponovljivost.** Slučajna semena su fiksirana (seed 42), pa XGBoost, ARIMA/ARIMAX i podešavanje pomoću Optune daju iste rezultate pri svakom pokretanju.
+LSTM modeli se, uprkos fiksiranom semenu, malo razlikuju između pokretanja (na primer MAE višekanalnog LSTM modela za PM10 na 3 dana
+kreće se oko 13,5–13,8 µg/m³). Brojevi u radu potiču iz jednog, završnog pokretanja notebook-a, čiji su izlazi sačuvani u `zavrsniRad.ipynb`.
 
-Results for 1-day-ahead forecasts:
+## Struktura notebook-a
 
-| Pollutant | Model | MAE | RMSE | R² |
-|---|---|---|---|---|
-| PM10 | XGBoost (gamma objective) | 10.04 | 15.90 | 0.662 |
-| PM2.5 | XGBoost (gamma objective) | 6.66 | 10.81 | 0.766 |
+1. Priprema podataka: učitavanje Excel fajlova, provera i ispravka grešaka, provera učitavanja
+2. Meteorološki podaci i izbor stanica (stanice sa najmanje 5 godina PM10 i PM2.5)
+3. Istraživačka analiza podataka, kontrola kvaliteta i nedostajuće vrednosti (popunjavanje unapred do 7 dana)
+4. Inženjering atributa: kalendarske promenljive, prethodne vrednosti i klizni proseci koncentracija, meteorološke promenljive istog dana
+   i temperatura sa kašnjenjem od jednog dana (kašnjenje i klizni prosek za ostale meteorološke promenljive se ne koriste)
+5. Modeli za PM10 i PM2.5: naivni i sezonski naivni, ARIMA/ARIMAX, XGBoost (osnovni, Optuna, gama funkcija cilja), LSTM (osnovni, rano zaustavljanje, višekanalni)
+6. Evaluacija: MAE, RMSE, R², MAPE, MASE, klasifikacija prekoračenja (dnevna vrednost PM10 ≥ 50 µg/m³), sezone, poređenje metoda popunjavanja, slike za rad
 
-ARIMA and ARIMAX are fitted on a single station (Beograd Mostar). On the same 697 days there, all models perform similarly at the 1-day horizon (R² around 0.66–0.69). ARIMAX uses actual future weather values, so it is an optimistic upper bound and not directly comparable to the others. At longer horizons (3 and 7 days), XGBoost and LSTM, which learn across all stations, generalize better than the single-station models, and the naive baseline drops to R² ≈ 0 at 3 days.
+Hronološka podela: trening do kraja 2021, validacija 2022, test od 2023. godine.
 
-The project also evaluates the models as a binary classifier for daily PM10 threshold exceedance (>50 µg/m³), reaching a precision of 0.72 and recall of 0.73 (F1 = 0.73).
+## Rezultati
 
-## How to run
-
-1. Install the dependencies: `pip install -r requirements.txt`
-2. Keep all `.xlsx` and `.csv` input files in the same folder as the notebook.
-3. Open the notebook in Jupyter and run all cells. Boundary layer height is downloaded from the Open-Meteo API on first run (internet connection needed). Execution may take a while (Optuna, LSTM).
-
-## Tech Stack
-
-Python, pandas, NumPy, scikit-learn, XGBoost, TensorFlow/Keras, statsmodels, Optuna, Matplotlib
-
-## Note
-
-The notebook is written in Serbian (code comments and markdown explanations), as it was developed for a university thesis. This README provides an English summary of the data, methodology and key results.
+Svi rezultati (MAE, RMSE, R², MAPE, MASE, klasifikacija prekoračenja, analiza po sezonama i po nivou koncentracije) nalaze se u notebook-u,
+a zbirna tabela svih modela upisuje se u `rezultati_svih_modela.csv`. Poređenje modela i zaključci opisani su u radu; napomene o ograničenjima
+(ARIMA i ARIMAX su ocenjeni samo na stanici Beograd Mostar, a ARIMAX koristi stvarne buduće meteorološke vrednosti) nalaze se u odgovarajućim odeljcima notebook-a.
