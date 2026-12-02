@@ -3,7 +3,7 @@
 Projekat za završni rad: **Predviđanje koncentracije suspendovanih čestica PM2.5 i PM10 u vazduhu primenom metoda mašinskog učenja**
 (Prirodno-matematički fakultet, Univerzitet u Kragujevcu).
 
-Notebook `zavrsniRad.ipynb` sadrži ceo postupak: učitavanje i ispravku podataka, kontrolu kvaliteta, istraživačku analizu,
+Notebook `airPollutionThesis.ipynb` sadrži ceo postupak: učitavanje i ispravku podataka, kontrolu kvaliteta, istraživačku analizu,
 formiranje atributa, modele i evaluaciju. Cilj je predviđanje dnevne koncentracije PM10 i PM2.5 za 1, 3 i 7 dana unapred
 na stanicama Agencije za zaštitu životne sredine Republike Srbije (SEPA).
 
