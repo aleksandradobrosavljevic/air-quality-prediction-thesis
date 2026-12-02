@@ -39,7 +39,7 @@ i godinama, na primer Stari grad 2018. i Novi Beograd 2021.). To je ostao nereš
    ```
 2. Pokrenuti Jupyter u folderu projekta i otvoriti notebook:
    ```
-   jupyter notebook zavrsniRad.ipynb
+   jupyter notebook airPollutionThesis.ipynb
    ```
 3. Izvršiti ćelije redom (*Run All*). Svi ulazni fajlovi (`.xlsx` i `.csv`) moraju biti u istom folderu kao notebook.
    Izvršavanje može da traje duže zbog podešavanja hiperparametara (Optuna) i LSTM modela.
@@ -49,7 +49,7 @@ ti fajlovi su navedeni u `.gitignore` i ne nalaze se u repozitorijumu.
 
 **Ponovljivost.** Slučajna semena su fiksirana (seed 42), pa XGBoost, ARIMA/ARIMAX i podešavanje pomoću Optune daju iste rezultate pri svakom pokretanju.
 LSTM modeli se, uprkos fiksiranom semenu, malo razlikuju između pokretanja (na primer MAE višekanalnog LSTM modela za PM10 na 3 dana
-kreće se oko 13,5–13,8 µg/m³). Brojevi u radu potiču iz jednog, završnog pokretanja notebook-a, čiji su izlazi sačuvani u `zavrsniRad.ipynb`.
+kreće se oko 13,5–13,8 µg/m³). Brojevi u radu potiču iz jednog, završnog pokretanja notebook-a, čiji su izlazi sačuvani u `airPollutionThesis.ipynb`.
 
 ## Glavni rezultati
 
@@ -68,7 +68,7 @@ Test skup 2023–2024, sve stanice (mere: R² i MAE u µg/m³).
 - Prekoračenje praga od 50 µg/m³ (PM10, 1 dan): preciznost 0,723, odziv 0,731,
   F1 0,727.
 - Visoke koncentracije se sistematski potcenjuju, a greške su u grejnoj sezoni više nego dvostruko veće.
-- - ARIMA i ARIMAX su ocenjeni samo na stanici Beograd Mostar, a ARIMAX koristi stvarne buduće meteorološke vrednosti.
+- ARIMA i ARIMAX su ocenjeni samo na stanici Beograd Mostar, a ARIMAX koristi stvarne buduće meteorološke vrednosti.
 - Svi ostali rezultati (RMSE, MAPE, MASE, analiza po sezonama i nivou koncentracije) nalaze se u notebook-u, a zbirna tabela se upisuje u `rezultati_svih_modela.csv`.
   
 ## Struktura notebook-a
