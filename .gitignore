@@ -1,8 +1,7 @@
 master_long.csv
 meteo_spojeno.csv
-blh_dnevno.csv
-blh_*.csv
 finalni_skup_*.csv
+rezultati_*.csv
 slike_za_rad/
 *.png
 .ipynb_checkpoints/
