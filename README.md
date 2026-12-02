@@ -13,7 +13,7 @@ na stanicama Agencije za zaštitu životne sredine Republike Srbije (SEPA).
 |---|---|---|
 | `2013.xlsx` ... `2024.xlsx` | dnevne koncentracije PM10 i PM2.5 po stanicama (jedan fajl po godini) | SEPA, Portal otvorenih podataka Republike Srbije (data.gov.rs, skup „Kvalitet vazduha“) |
 | `Popovac.csv`, `Kosjeric.csv`, ... (14 fajlova) | dnevni meteorološki podaci za lokaciju svake stanice | Open-Meteo (reanaliza ERA5) |
-| `blh_*.csv` (14 fajlova po stanicama i zbirni fajl 'blh_dnevno.csv') | dnevni proseci visine graničnog sloja (BLH) za svaku stanicu | Open-Meteo (reanaliza ERA5) |
+| `blh_*.csv` (14 fajlova po stanicama i zbirni fajl  `blh_dnevno.csv`) | dnevni proseci visine graničnog sloja (BLH) za svaku stanicu | Open-Meteo (reanaliza ERA5) |
 
 Fajlovi `blh_*.csv` se nalaze u repozitorijumu, pa pokretanje notebook-a ne zavisi od internet veze ni od dostupnosti Open-Meteo servisa.
 Ćelija za BLH preuzima podatke sa API-ja samo ako odgovarajući fajl ne postoji u folderu.
